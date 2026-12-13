@@ -5293,6 +5293,7 @@ function tglL(i, ref){ OPENL[i] = OPENL[i] ? 0 : 1; openV(ref); }
 
 /* ===== 課程 ===== */
 function vCourse(){
+  if (R.ch === 99) return vSelfFinal();
   if (!R.ch){
     setTitle('課程', false);
     let h = `<div class="sect"><p class="eyebrow">六講</p><h2 class="big">一章一講，走完全卷。</h2></div>`;
@@ -5303,16 +5304,17 @@ function vCourse(){
         <span style="flex:1"><b>${esc(c.t)}</b><span class="s">${esc(c.sub)}</span>
         ${st ? `<span class="done">● ${st}/8 步</span>` : ''}</span></button>`;
     });
+    h += `<button class="chrow" onclick="go('course',99)"><span class="chn">✓</span><span style="flex:1"><b>全卷結業自評</b><span class="s">四章結業測驗與作業</span>${asRoot().ch[99] && asRoot().ch[99].quiz ? '<span class="done">● 已交卷</span>' : ''}</span></button>`;
     return h;
   }
   const n = R.ch, m = meta(n);
   setTitle('腓立比書 ' + n + ' 章', false);
-  const tabs = [['card','卡片'],['core','核心'],['group','小組'],['serm','講章'],['lesson','講義'],['prac','操練'],['safe','把關']];
+  const tabs = [['card','卡片'],['core','核心'],['group','小組'],['serm','講章'],['lesson','講義'],['prac','操練'],['safe','把關'],['self','自評']];
   const cur = R.sub || 'card';
   let h = `<div class="sect"><p class="eyebrow">第 ${n} 章 · ${esc(m.arc)}　${esc(m.lv)}級</p>
     <h2 class="big">${esc(m.t)}</h2><p class="sm muted" style="margin:-8px 0 14px">${esc(m.sub)}</p>
     <div class="row">${tabs.map(t => `<button class="pill ${cur === t[0] ? 'on' : ''}" onclick="go('course',${n},'${t[0]}')">${t[1]}</button>`).join('')}</div></div>`;
-  h += ({ card:cCard, core:cCore, group:cGroup, serm:cSerm, lesson:cLesson, prac:cPrac, safe:cSafe }[cur] || cCard)(n, m);
+  h += ({ card:cCard, core:cCore, group:cGroup, serm:cSerm, lesson:cLesson, prac:cPrac, safe:cSafe, self:cSelf }[cur] || cCard)(n, m);
   h += `<div class="hr"></div><div class="row">
     ${n > 1 ? `<button class="btn" onclick="go('course',${n - 1})">‹ 第${n - 1}章</button>` : ''}
     ${n < 4 ? `<button class="btn" onclick="go('course',${n + 1})">第${n + 1}章 ›</button>` : ''}
@@ -9449,5 +9451,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 })();
 </script>
+<script src="php-assess.js?v=as1213"></script>
 </body>
 </html>
