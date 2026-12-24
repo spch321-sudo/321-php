@@ -107,8 +107,9 @@ function asInner(n){
     : `<button class="btn pri" onclick="asSubmitHw()">完成作業</button>`}</div>`;
   const ready = done && st.hwDone;
   h += `<p class="eyebrow" style="margin-top:16px">三、分享給小家與助教${st.sharedAt ? ' · 已分享 ' + esc(st.sharedAt) : ''}</p>
-    <p class="muted sm" style="margin:0 0 8px;line-height:1.7">報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。</p>
+    <p class="muted sm" style="margin:0 0 8px;line-height:1.7">報告開頭會帶出班級與姓名、測驗分數與作業。按下後選 LINE 或 WhatsApp，貼到同班小家群組，並傳給助教。也可以直接傳到「空中團契」等 App 裡你已加入的小家聊天室（含錄音）。</p>
     <div class="row"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asShare()">分享給小家與助教</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" ${ready ? '' : 'style="opacity:.55"'} onclick="asChat()">💬 傳到小家聊天室${asRecCount(st) ? '（含錄音）' : ''}</button></div>
     ${ready ? '' : `<p class="muted sm" style="margin:6px 0 0">需先交卷並完成作業。</p>`}
     ${asRecCount(st) ? `<div class="row" style="margin-top:10px"><button class="btn" ${ready ? '' : 'style="opacity:.55"'} onclick="asShareRec()">分享錄音（${asRecCount(st)} 段）</button></div>
     <p class="muted sm" style="margin:6px 0 0;line-height:1.7">錄音要另外傳一次：先分享文字報告，再按這個鈕把音檔傳到同一個群組與助教。</p>` : ''}`;
@@ -199,6 +200,20 @@ async function asRecDel(k, btn){
   if (st.rec) delete st.rec[k];
   if (AS_REC.urls[key]){ try { URL.revokeObjectURL(AS_REC.urls[key]); } catch(e){} delete AS_REC.urls[key]; }
   save(); asRefresh(); toast('已刪除錄音');
+}
+async function asChat(){
+  asFlush(); const n = asN(), st = asSt(n), b = asBank(n), m = asRoot().meta;
+  if (!st.quiz || !st.hwDone){ toast('請先交卷並完成作業'); return; }
+  if (typeof CH321 === 'undefined'){ toast('聊天室功能還沒載入，請重新整理後再試'); return; }
+  save();
+  const names = { see:'我的看見', rec:'我的領受', act:'我的行動' }, voices = [];
+  for (const k of ['see', 'rec', 'act']){
+    const rc = asRecOf(st, k); if (!rc) continue;
+    let v = null; try { v = await asRecGet(n + '.' + k); } catch(e){}
+    if (v && v.blob) voices.push({ label:names[k], blob:v.blob, type:v.type, dur:rc.dur || 0 });
+  }
+  CH321.open({ label:b.verse.split(' ')[0] + (n === 99 ? ' 結業' : ' 第' + n + '章'), text:asReport(n), voices:voices, nick:m.name,
+    onSent: () => { st.sharedAt = asToday(); save(); asRefresh(); } });
 }
 async function asShareRec(){
   asFlush(); const n = asN(), st = asSt(n), b = asBank(n), m = asRoot().meta;
