@@ -75,7 +75,11 @@ function memFlush(){
 }
 function memInput(){ clearTimeout(MEM_TMR); MEM_TMR = setTimeout(() => { memFlush(); save(); }, 350); }
 function memShow(btn){ const box = btn.parentNode.querySelector('.mem-ans'); if (box){ box.style.display = 'block'; btn.style.display = 'none'; } }
-function memCloze(n){ const el = $('#mem-cz'); if (!el) return; const open = el.getAttribute('data-open') === '1'; el.setAttribute('data-open', open ? '0' : '1'); el.innerHTML = memClozeHtml(n, !open); $('#mem-czb').textContent = open ? '看答案' : '再遮起來'; }
+function memCloze(n){   /* 遮幾個字 →（看答案）整句顯示 →（再全部遮起來）整句遮住 →（看答案）整句顯示 … */
+  const el = $('#mem-cz'); if (!el) return; const open = el.getAttribute('data-open') === '1';
+  if (open){ el.setAttribute('data-open', '2'); el.classList.add('hid'); $('#mem-czb').textContent = '看答案'; }
+  else { el.setAttribute('data-open', '1'); el.classList.remove('hid'); el.innerHTML = memClozeHtml(n, true); $('#mem-czb').textContent = '再全部遮起來'; }
+}
 function memHide(el){ el.classList.toggle('hid'); }   /* 點金句：整句遮住／恢復 */
 function memSay(n){ const m = meta(n); try { speak(m.mv.t + '。' + memRef(n), '本章金句'); } catch(e){} }
 function memShareText(n){
@@ -101,7 +105,7 @@ function cMem(n){
     <p class="mem-verse mem-tap" onclick="memHide(this)">${esc(m.mv.t)}</p><p class="muted sm" style="margin:2px 0 4px">${esc(memRef(n))}</p>
     <p class="muted sm" style="margin:0 0 12px">點一下金句就整句遮住，試著背出來；再點一下恢復。</p>
     <p class="muted" style="margin:0 0 6px">遮住幾個字，先在心裡補上，再看答案：</p>
-    <p class="mem-verse" id="mem-cz" data-open="0">${memClozeHtml(n, false)}</p>
+    <p class="mem-verse mem-tap" id="mem-cz" data-open="0" onclick="memCloze(${n})">${memClozeHtml(n, false)}</p>
     <div class="row"><button class="btn" id="mem-czb" onclick="memCloze(${n})">看答案</button><button class="btn" onclick="memSay(${n})">🔊 聽金句</button></div></div>`;
   h += `<div class="card mem-c"><p class="eyebrow">二　三字訣</p><p class="mem-keys">${b.keys.map(x => `<b class="mem-key">${x[0]}</b>`).join('<span class="muted">、</span>')}</p>
     <p class="muted" style="margin:0 0 4px">先想每個字代表甚麼，再點開：</p>
