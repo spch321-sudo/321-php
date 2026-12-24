@@ -89,14 +89,14 @@
     if (document.getElementById('ch321-css')) return;
     const s = document.createElement('style'); s.id = 'ch321-css';
     s.textContent = `#ch321{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-#ch321 .box{background:var(--paper,#fff);color:var(--ink,#222);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;font-size:18px;line-height:1.6}
-#ch321 h3{margin:0 0 6px;font-size:21px}#ch321 .sm{font-size:16px;color:var(--dusk,#666)}
-#ch321 .tg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;margin:8px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);font:inherit;color:inherit}
-#ch321 .tg small{display:block;color:var(--dusk,#777);font-size:14px}#ch321 .tg[disabled]{opacity:.5}
+#ch321 .chbox{background:var(--paper,#fff);color:var(--ink,#222);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;font-size:18px;line-height:1.6}
+#ch321 h3{margin:0 0 6px;font-size:21px}#ch321 .chsm{font-size:16px;color:var(--dusk,#666)}
+#ch321 .chtg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;margin:8px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff);font:inherit;color:inherit}
+#ch321 .chtg small{display:block;color:var(--dusk,#777);font-size:14px}#ch321 .chtg[disabled]{opacity:.5}
 #ch321 input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;font:inherit;margin:6px 0;background:var(--paper,#fff);color:var(--ink,#222)}
-#ch321 label.ck{display:flex;gap:8px;align-items:center;margin:8px 0}#ch321 label.ck input{width:22px;height:22px}
-#ch321 .bt{padding:11px 16px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--card,#fff);font:inherit;color:inherit;margin:6px 8px 0 0}
-#ch321 .bt.pri{background:var(--pine,#2b4c41);color:#fff;border-color:transparent}`;
+#ch321 label.chck{display:flex;gap:8px;align-items:center;margin:8px 0}#ch321 label.chck input{width:22px;height:22px}
+#ch321 .chbt{padding:11px 16px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--card,#fff);font:inherit;color:inherit;margin:6px 8px 0 0}
+#ch321 .chbt.pri{background:var(--pine,#2b4c41);color:#fff;border-color:transparent}`;
     document.head.appendChild(s);
   }
   function close(){ const e = document.getElementById('ch321'); if (e) e.remove(); ST = null; }
@@ -106,27 +106,27 @@
     if (!el){ el = document.createElement('div'); el.id = 'ch321'; document.body.appendChild(el); el.addEventListener('click', ev => { if (ev.target === el && !ST.busy) close(); }); }
     const L = ST.list, o = ST.opt, nv = (document.getElementById('ch321nk') || {}).value;
     if (nv != null) ST.nick = nv;
-    let h = '<div class="box"><h3>💬 傳到小家聊天室</h3>';
+    let h = '<div class="chbox"><h3>💬 傳到小家聊天室</h3>';
     if (ST.done){
       h += `<p>✅ 已傳到「${esc(ST.done.name)}」${ST.nv ? '（文字報告＋' + ST.nv + ' 段錄音）' : '（文字報告）'}</p>
-        <button class="bt pri" id="ch321go">前往聊天室</button><button class="bt" id="ch321x">好</button>`;
+        <button class="chbt pri" id="ch321go">前往聊天室</button><button class="chbt" id="ch321x">好</button>`;
     } else if (!L.length){
       h += `<p>這支手機上還沒有加入任何小家聊天室。請先到「國度321空中團契」App 的「小家」建立或加入學神院的小家（輸入小家代碼），再回來傳。</p>
-        <a class="bt pri" style="display:inline-block;text-decoration:none" href="/321fellowship/#/xj" target="_blank">前往空中團契小家</a><button class="bt" id="ch321x">取消</button>`;
+        <a class="chbt pri" style="display:inline-block;text-decoration:none" href="/321fellowship/#/xj" target="_blank">前往空中團契小家</a><button class="chbt" id="ch321x">取消</button>`;
     } else {
-      h += `<p class="sm">選一個聊天室，文字報告${o.voices.length ? '和錄音' : ''}會用你自己的名字送進去。</p>
+      h += `<p class="chsm">選一個聊天室，文字報告${o.voices.length ? '和錄音' : ''}會用你自己的名字送進去。</p>
         <input type="text" id="ch321nk" maxlength="20" placeholder="你的稱呼（家人會看到）" value="${esc(ST.nick || '')}" ${ST.busy ? 'disabled' : ''}>`;
-      if (o.voices.length) h += `<label class="ck"><input type="checkbox" id="ch321v" ${ST.wantV ? 'checked' : ''} ${ST.busy ? 'disabled' : ''}> 一起傳錄音（${o.voices.length} 段）</label>`;
-      for (let i = 0; i < L.length; i++) h += `<button class="tg" data-i="${i}" ${ST.busy ? 'disabled' : ''}><span style="font-size:26px">${L[i].icon}</span><span><b>${esc(L[i].name)}</b><small>${esc(L[i].app)}${ST.busy === i + 1 ? ' · 傳送中…' : ''}</small></span></button>`;
+      if (o.voices.length) h += `<label class="chck"><input type="checkbox" id="ch321v" ${ST.wantV ? 'checked' : ''} ${ST.busy ? 'disabled' : ''}> 一起傳錄音（${o.voices.length} 段）</label>`;
+      for (let i = 0; i < L.length; i++) h += `<button class="chtg" data-i="${i}" ${ST.busy ? 'disabled' : ''}><span style="font-size:26px">${L[i].icon}</span><span><b>${esc(L[i].name)}</b><small>${esc(L[i].app)}${ST.busy === i + 1 ? ' · 傳送中…' : ''}</small></span></button>`;
       if (ST.msg) h += `<p style="color:#b3402f;margin:8px 0">${esc(ST.msg)}</p>`;
-      h += `<button class="bt" id="ch321x" ${ST.busy ? 'disabled' : ''}>取消</button>`;
+      h += `<button class="chbt" id="ch321x" ${ST.busy ? 'disabled' : ''}>取消</button>`;
     }
     el.innerHTML = h + '</div>';
     const q = id => document.getElementById(id);
     if (q('ch321x')) q('ch321x').onclick = close;
     if (q('ch321go')) q('ch321go').onclick = () => { const t = ST.done; if (t.A.p !== 'cl321_') ls(t.A.p + 'xjcur', t.code); window.open(t.A.url + (t.hash || t.A.hash), '_blank'); };
     if (q('ch321v')) q('ch321v').onchange = e => { ST.wantV = e.target.checked; };
-    el.querySelectorAll('.tg').forEach(b => { b.onclick = () => go(+b.getAttribute('data-i')); });
+    el.querySelectorAll('.chtg').forEach(b => { b.onclick = () => go(+b.getAttribute('data-i')); });
   }
   async function go(i){
     if (ST.busy) return;
