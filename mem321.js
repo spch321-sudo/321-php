@@ -5,16 +5,16 @@
 const MEM_IV = [1, 3, 7, 21, 60];          /* 第幾次答對之後，隔幾天再複習 */
 const MEM_MAX = 12;                         /* 一天最多幾張，約三分鐘 */
 const MEM_BANK = {
-  1: { is: '生命', cloze: ['基督', '益處'],
+  1: { ask: ['保羅在捆鎖當中、生死未定，他所切慕、所盼望的是甚麼？', 20, 20], cloze: ['基督', '益處'],
        keys: [['鎖', '捆鎖叫福音興旺', '1:12–18'], ['活', '我活著就是基督', '1:19–26'], ['稱', '行事為人與基督的福音相稱', '1:27–30']],
        pic: '一條鎖鍊，一頭鎖著保羅的手腕，另一頭的兵丁卻因此聽見了福音。鎖鍊沒有攔住路，鎖鍊成了福音的路。' },
-  2: { is: '心', cloze: ['基督耶穌', '心為心'],
+  2: { ask: ['基督本有神的形像，他怎樣對待自己「與神同等」？又順服到甚麼地步？', 6, 8], cloze: ['基督耶穌', '心為心'],
        keys: [['心', '存心謙卑，各人看別人比自己強', '2:1–4'], ['空', '基督虛己，一路往下走到十字架', '2:5–11'], ['光', '顯在這世代中，好像明光照耀', '2:12–18']],
        pic: '一道往下走的階梯：本有神的形像 → 取了奴僕的形像 → 死在十字架上。走到最底的那一位，神將他升為至高。' },
-  3: { is: '標竿', cloze: ['標竿', '獎賞'],
+  3: { ask: ['保羅先前以為與他有益的，現在看作甚麼？為的是甚麼？', 7, 8], cloze: ['標竿', '獎賞'],
        keys: [['損', '從前以為有益的，現在看作有損，為要得著基督', '3:4–9'], ['跑', '忘記背後，努力面前，向著標竿直跑', '3:10–16'], ['國', '我們卻是天上的國民', '3:17–21']],
        pic: '一本帳本和一條跑道：資產欄的七項資歷，全搬到負債欄；跑道上的人不回頭看獎盃，眼睛只看前面的標竿。' },
-  4: { is: '力量', cloze: ['力量', '凡事'],
+  4: { ask: ['保羅說，無論在甚麼景況，他已經學會了甚麼？', 11, 12], cloze: ['力量', '凡事'],
        keys: [['樂', '你們要靠主常常喜樂', '4:4–9'], ['足', '無論在甚麼景況都可以知足', '4:10–13'], ['香', '你們的餽送是極美的香氣', '4:14–20']],
        pic: '監牢裡的一封感謝信：手上有鎖鍊，口裡卻說喜樂；手是空的，心是滿的；一份餽送，成了獻給神的馨香。' }
 };
@@ -33,6 +33,9 @@ function memCh(n){ const r = memRoot(); return r.ch[n] = r.ch[n] || { rec:'', wh
 function memDay(off){ const d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function memDiff(a, b){ const p = s => { const x = s.split('-'); return Date.UTC(+x[0], +x[1] - 1, +x[2]); }; return Math.round((p(a) - p(b)) / 86400000); }
 function memRef(n){ return String(meta(n).mv.r).replace(/^腓/, '腓立比書 '); }
+function memAskRef(n){ const k = MEM_BANK[n].ask; return '腓立比書 ' + n + ':' + k[1] + (k[2] > k[1] ? '–' + k[2] : ''); }
+function memAskTxt(n){ const k = MEM_BANK[n].ask, t = D.txt[n] || []; return t.slice(k[1] - 1, k[2]).join(''); }   /* 答案直接取經文（和合本），不另外改寫 */
+function memAskHtml(n){ return `<p style="margin:0">「${esc(memAskTxt(n))}」</p><p class="muted sm" style="margin:6px 0 0">${esc(memAskRef(n))}</p>`; }
 function memQuiz(n){ try { return (PHP_ASSESS[n] && PHP_ASSESS[n].quiz) || []; } catch(e){ return []; } }
 function memBlank(n){ let t = meta(n).mv.t; MEM_BANK[n].cloze.forEach(w => { t = t.replace(w, '\u0001' + w + '\u0002'); }); return t; }
 function memClozeHtml(n, open){
@@ -49,7 +52,7 @@ function memCard(id){
   if (k === 'v') return { n, kind:'self', tag:'金句', q:`第 ${n} 章的金句怎麼說？連章節一起背出來。`, hint:memClozeHtml(n, false), a:`<p class="mem-verse">${esc(m.mv.t)}</p><p class="muted sm">${esc(memRef(n))}</p>` };
   if (k === 'r') return { n, kind:'self', tag:'章節', q:`「${m.mv.t}」這句話在聖經哪一卷、第幾章第幾節？`, a:`<p class="mem-verse">${esc(memRef(n))}</p>` };
   if (k === 'k') return { n, kind:'self', tag:'三字訣', q:`第 ${n} 章的三個字是哪三個？各代表甚麼？`, a:b.keys.map(x => `<p style="margin:8px 0"><b class="mem-key">${x[0]}</b>　${esc(x[1])}<span class="muted sm">（${x[2]}）</span></p>`).join('') };
-  if (k === 'w') return { n, kind:'self', tag:'一句話', q:`第 ${n} 章〈${esc(m.t)}〉：基督是我的甚麼？這一章的畫面是甚麼？`, a:`<p style="margin:8px 0">基督是我的<b class="mem-key">${b.is}</b>。</p><p class="muted">${esc(b.pic)}</p>` };
+  if (k === 'w') return { n, kind:'self', tag:'經文回想', q:b.ask[0] + '（第 ' + n + ' 章）', a:memAskHtml(n) };
   const q = memQuiz(n)[+k.slice(1)]; if (!q) return null;
   return { n, kind:'mc', tag:'回想題', q:q.q, o:q.o, ans:q.a, a:`<p>${esc(q.e)}</p>` };
 }
@@ -118,7 +121,7 @@ function cMem(n){
   h += `<div class="card mem-c"><p class="eyebrow">三　一幅畫面</p><p style="margin:0">${esc(b.pic)}</p><p class="muted sm" style="margin:10px 0 0">閉上眼睛，把這幅畫面在心裡看一遍。</p></div>`;
   h += `<div class="card mem-c"><p class="eyebrow">四　闔上回想</p><p class="muted" style="margin:0 0 4px">不翻課文，先說出來（說出聲音更好），再看答案。想不起來也沒關係。</p>
     <p class="muted sm" style="margin:0 0 4px">看過答案後，點一下答案就遮住，默想、說出來；再點一下，對照自己說的對不對。</p>
-    ${ask('1　這一章，基督是我的甚麼？', `基督是我的<b class="mem-key">${b.is}</b>。`)}
+    ${ask('1　' + esc(b.ask[0]), memAskHtml(n))}
     ${ask('2　用自己的話說：這一章最重要的一件事是甚麼？', esc(m.truth).replace(/\n/g, '<br><br>'))}
     ${ask('3　這一章要我這一週做甚麼？', esc(m.prac.main))}</div>`;
   h += `<div class="card mem-c"><p class="eyebrow">五　對我說話</p><p class="muted" style="margin:0 0 8px">這一章，神對我說了甚麼？寫一句就好。</p>
@@ -142,7 +145,7 @@ function memTeaser(n){
   const m = meta(n);
   return `<div class="card mem-c" style="margin-top:18px"><p class="eyebrow">記在心裡</p>
     <p class="mem-verse mem-tap" onclick="memHide(this)">${memVerseHtml(n)}</p><p class="muted sm" style="margin:4px 0 10px">點金句可連章節一起遮住／恢復</p>
-    <p style="margin:0 0 12px">三個字：${b.keys.map(x => `<b class="mem-key">${x[0]}</b>`).join('、')}　｜　基督是我的<b>${b.is}</b></p>
+    <p style="margin:0 0 12px">三個字：${b.keys.map(x => `<b class="mem-key">${x[0]}</b>`).join('、')}</p>
     <button class="btn pri" onclick="go('course',${n},'mem')">做這一課的記憶練習</button>
     <p class="muted sm" style="margin:10px 0 0">讀完先別走：闔上課文想一遍，比再讀一遍記得更久。</p></div>`;
 }
