@@ -8955,6 +8955,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       for (i = 0; i < ms.length; i++) if (!ms[i].paused && !ms[i].ended) return 'media';
       if (q('#gxs.on') || q('#gxsSub') || q('#gxsRv') || q('.gxsmask.on')) return 'studio';
       if (typeof SAGE321 !== 'undefined' && SAGE321.isBusy && SAGE321.isBusy()) return 'sage';
+      if (window.__recBusy) return 'rec';   /* 作業錄音中不自動更新 */
       if (window.CR) { var cr = window.CR.role; if (typeof cr === 'function') { try { cr = cr.call(window.CR); } catch (e) { cr = ''; } } if (cr) return 'coread'; }
       if (window.CR321 && window.CR321.state && window.CR321.state.role) return 'coread';
       var a = document.activeElement;
@@ -9550,7 +9551,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 })();
 </script>
-<script src="php-assess.js?v=as1213"></script>
+<script src="php-assess.js?v=rec1224"></script>
 <script src="mem321.js?v=mem1224f"></script>
 <script src="bgm321.js?v=bg1221h-sp1222"></script>
 <script id="RATE321">/* sp1222：語速改在手機端調整（playbackRate）；設定裡一改就立刻套到播放中的元素 */
