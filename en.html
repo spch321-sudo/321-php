@@ -4758,6 +4758,7 @@ $('#back').onclick = () => { if (R.ch) go(R.tab === 'text' ? 'text' : 'course');
 $('#spk').onclick = () => {
   if (SPK.on) return stopSpeak();
   if (R.tab === 'course' && R.ch && R.sub === 'lesson' && (D.lesson || {})[R.ch]) return lesSpeak(R.ch);
+  if (R.tab === 'text' && R.ch && (D.txt || {})[R.ch]) return txtSpeak(R.ch);   /* rd1230：經文頁只讀經文 */
   speak(plain(), $('#ttl').textContent);
 };
 $('#spk').onlongpress = null;
@@ -5966,7 +5967,36 @@ function spkClear(){
   document.querySelectorAll('.spk-now').forEach(e => e.classList.remove('spk-now'));
   SPK_LAST = [];
 }
+/* rd1230：經文頁朗讀——只讀和合本經文本身（不讀標題、說明、節號、「解經」標記、領受），
+   一節一段，讀到哪一節就標到哪一節、畫面跟著捲 */
+function txtSegs(n){
+  return (D.txt[n] || []).map((t, i) => ({ t: sanitize(String(t).replace(/<[^>]+>/g, '')), vref: n + ':' + (i + 1) })).filter(x => x.t);
+}
+function txtSpeak(n){
+  if (SPK.on) return stopSpeak();
+  const segs = txtSegs(n);
+  if (!segs.length) return;
+  playSegs(segs, $('#ttl').textContent, 0);
+  if (PL) PL.txt = n;
+}
+function spkMarkTxt(seg){
+  if (R.tab !== 'text' || R.ch !== PL.txt) return;
+  spkClear();
+  const box = document.querySelector(`.vs[data-v="${seg.vref}"]`);
+  if (!box) return;
+  let els = Array.from(box.querySelectorAll('.vt .mks'));
+  if (!els.length) els = [box.querySelector('.vt') || box];
+  els.forEach(e => e.classList.add('spk-now'));
+  SPK_LAST = els;
+  if (S.set.follow === 0) return;
+  if (Date.now() < (SPK.holdScroll || 0)) return;
+  SPK.autoScrolling = true;
+  clearTimeout(SPK.asT);
+  SPK.asT = setTimeout(() => { SPK.autoScrolling = false; }, 900);
+  try { els[0].scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){ els[0].scrollIntoView(); }
+}
 function spkMark(seg){
+  if (seg && seg.vref && PL && PL.txt) return spkMarkTxt(seg);
   if (!seg || !PL || !PL.lesson) return;
   if (R.tab !== 'course' || R.ch !== PL.lesson || R.sub !== 'lesson') return;
   spkClear();
