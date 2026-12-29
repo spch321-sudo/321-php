@@ -1,15 +1,15 @@
 /* 腓立比書講義 · 每章附件（播客音檔、簡報、影片）
-   新增一章的附件：檔案放進 attach/chNN/，再在下面 ATT 加一筆即可。
+   新增一章的附件：檔案直接放在網站根目錄（手機上傳不能建資料夾），第 2 章起檔名加章號前綴，例如 ch02-podcast.m4a、ch02-lesson-01.jpg；再在下面 ATT 加一筆。第 1 章的檔名沒有前綴。
    與主程式共用 $、esc、S、toast、R、go。音檔與簡報不經 Service Worker 快取（sw.js 略過 /attach/）。 */
-var ATT_V = 'att1229';
+var ATT_V = 'att1230';
 var ATT = {
   "1": [
     { "k": "video", "t": "第 1 章詩歌：我活著就是基督", "te": "Chapter 1 song: For me to live is Christ", "yt": "EoW7GHR7zUA" },
     { "k": "video", "t": "講義第一講：講述影片", "te": "Lesson 1: teaching video", "yt": "Z2zK2A-w63M" },
     { "k": "video", "t": "講義第一講：播客影片", "te": "Lesson 1: podcast video", "yt": "C4whlVRIeHA" },
-    { "k": "audio", "t": "播客：鎖鏈下的喜樂與陪伴", "te": "Podcast: Joy and companionship in chains", "f": "attach/ch01/podcast.m4a", "dur": "18 分 21 秒", "de": "18 min 21 s" },
-    { "k": "slides", "t": "簡報：活著就是基督", "te": "Slides: For me to live is Christ", "img": "attach/ch01/lesson-", "n": 20, "pdf": "attach/ch01/lesson.pdf", "pptx": "attach/ch01/lesson.pptx" },
-    { "k": "slides", "t": "簡報：活出基督的生命轉化（三個化）", "te": "Slides: Living out Christ — the three transformations", "img": "attach/ch01/hua-", "n": 10, "pdf": "attach/ch01/hua.pdf", "pptx": "attach/ch01/hua.pptx" }
+    { "k": "audio", "t": "播客：鎖鏈下的喜樂與陪伴", "te": "Podcast: Joy and companionship in chains", "f": "podcast.m4a", "dur": "18 分 21 秒", "de": "18 min 21 s" },
+    { "k": "slides", "t": "簡報：活著就是基督", "te": "Slides: For me to live is Christ", "img": "lesson-", "n": 20, "pdf": "lesson.pdf", "pptx": "lesson.pptx" },
+    { "k": "slides", "t": "簡報：活出基督的生命轉化（三個化）", "te": "Slides: Living out Christ — the three transformations", "img": "hua-", "n": 10, "pdf": "hua.pdf", "pptx": "hua.pptx" }
   ]
 };
 var ATT_EN = (document.documentElement.lang || '').indexOf('en') === 0;
