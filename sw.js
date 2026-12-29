@@ -1,7 +1,7 @@
 /* 321腓立比書講義 · Service Worker（離線可用）
    版本字串在每次 make_site.py 重新打包時都會變，
    一變就會清掉舊快取、重新抓一份新的，使用者不必手動清除。 */
-const V = '腓立比書-ff5afcbe7348-tri10171933-gxs1019-meet1020-kv1021-gx1021-gx1021c-vp1023-co1-gp1103-au1103-xz1103-sc1103-sk1103-xf1103-xm1103-vk1103-rf1105-pr1109-cp1109-cs1109-nm1121-st1205-as1213-pn1220-bg1221h-sp1222-pn1222-xc1224-mem1224f-rec1224-hint1224-ch1225b-mr1225-sh1226-geo1226-att1229';
+const V = '腓立比書-ff5afcbe7348-tri10171933-gxs1019-meet1020-kv1021-gx1021-gx1021c-vp1023-co1-gp1103-au1103-xz1103-sc1103-sk1103-xf1103-xm1103-vk1103-rf1105-pr1109-cp1109-cs1109-nm1121-st1205-as1213-pn1220-bg1221h-sp1222-pn1222-xc1224-mem1224f-rec1224-hint1224-ch1225b-mr1225-sh1226-geo1226-att1230f';
 const PFX = '腓立比書-';   /* 同一個 github.io 網域共用 Cache Storage：只清自己的前綴 */
 const NC = u => ({ cache: new URL(u).origin === self.location.origin ? 'no-cache' : 'default' });
 const SHELL = [
@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   /* -att1229：每章附件（音檔、簡報、PDF）很大，又要支援音檔分段讀取：不經 Service Worker，直接走網路 */
   if (url.origin === self.location.origin && url.pathname.indexOf('/attach/') >= 0) return;
+  /* -att1230：音檔、簡報、PDF 與分段讀取（Range）一律不經 Service Worker，iPhone 才放得出聲音、開得了檔 */
+  if (e.request.headers.get('range') || /\.(m4a|mp3|mp4|pdf|pptx)$/i.test(url.pathname)) return;
   /* -rf1105：網頁與程式走 shellFetch（慢網路先用快取）；version.json 維持網路優先，不可拿快取先頂 */
   if (url.origin === self.location.origin && !url.pathname.endsWith('/version.json') && (e.request.mode === 'navigate' || url.pathname.endsWith('/') || /\.(html|js|json)$/i.test(url.pathname))) {
     e.respondWith(shellFetch(e.request, e.request.mode === 'navigate'));
