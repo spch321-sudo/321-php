@@ -5312,12 +5312,12 @@ function vCourse(){
   }
   const n = R.ch, m = meta(n);
   setTitle('腓立比書 ' + n + ' 章', false);
-  const tabs = [['card','卡片'],['core','核心'],['group','小組'],['serm','講章'],['lesson','講義'],['prac','操練'],['safe','把關'],['self','自評'],['mem','記憶']];
+  const tabs = [['card','卡片'],['core','核心'],['group','小組'],['serm','講章'],['lesson','講義'],['prac','操練'],['safe','把關'],['self','自評'],['mem','記憶'],['att',(typeof attTab === 'function' ? attTab() : '附件')]];
   const cur = R.sub || 'card';
   let h = `<div class="sect"><p class="eyebrow">第 ${n} 章 · ${esc(m.arc)}　${esc(m.lv)}級</p>
     <h2 class="big">${esc(m.t)}</h2><p class="sm muted" style="margin:-8px 0 14px">${esc(m.sub)}</p>
     <div class="row">${tabs.map(t => `<button class="pill ${cur === t[0] ? 'on' : ''}" onclick="go('course',${n},'${t[0]}')">${t[1]}</button>`).join('')}</div></div>`;
-  h += ({ card:cCard, core:cCore, group:cGroup, serm:cSerm, lesson:cLesson, prac:cPrac, safe:cSafe, self:cSelf, mem:(typeof cMem === 'function' ? cMem : cCard) }[cur] || cCard)(n, m);
+  h += ({ card:cCard, core:cCore, group:cGroup, serm:cSerm, lesson:cLesson, prac:cPrac, safe:cSafe, self:cSelf, mem:(typeof cMem === 'function' ? cMem : cCard), att:(typeof cAtt === 'function' ? cAtt : cCard) }[cur] || cCard)(n, m);
   if (cur === 'lesson' && typeof memTeaser === 'function') h += memTeaser(n);
   h += `<div class="hr"></div><div class="row">
     ${n > 1 ? `<button class="btn" onclick="go('course',${n - 1})">‹ 第${n - 1}章</button>` : ''}
@@ -9562,5 +9562,6 @@ function ttsRateSyncAll(){
 }
 </script>
 <script src="geobook321.js?v=geo1226"></script>
+<script src="attach321.js?v=att1229"></script>
 </body>
 </html>
