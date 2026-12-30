@@ -5530,6 +5530,13 @@ function lesSpeakUnits(n){
 }
 /* 把單位併成「一次抓一段語音」的段落：同一塊之內合併到 60 字以上再切，
    太碎會一直等網路，太大又會遲遲不開口。每一段記著它涵蓋畫面上的哪幾句。 */
+/* rf1230／pn1230：講義朗讀不唸括號裡的內容——經文出處（1:29）（徒 16:37）、註解（全卷立場見議題…）、原文拼音（synechomai） */
+function noRefs(t){
+  /* pn1230：括號裡的出處與註解（議題提示、原文拼音、舉例）都不唸；由內往外剝，巢狀括號也處理 */
+  let s = String(t), p;
+  do { p = s; s = s.replace(/\s*[（(][^（）()]*[）)]/g, ''); } while (s !== p);
+  return s;
+}
 function lesSegs(n){
   const us = lesSpeakUnits(n), segs = [];
   us.forEach(u => {
@@ -5541,7 +5548,7 @@ function lesSegs(n){
       segs.push({ t:u.t, i:u.i, part:u.part, j0:u.j, js:u.j >= 0 ? [u.j] : [] });
     }
   });
-  segs.forEach(s => { s.t = sanitize(s.t); });
+  segs.forEach(s => { s.t = sanitize(noRefs(s.t)); });
   return segs.filter(s => s.t);
 }
 const lesSpeakText = n => lesSpeakUnits(n).map(u => u.t).join('\n');
